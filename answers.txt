@@ -1,0 +1,55 @@
+Lab: Prefer delegation to inheritance - Answers
+
+=====================================
+PART 1: Find the bug
+=====================================
+
+Task 1: Who should be in the line? Who should be served first?
+Only Ana, Ben and Chen should be in the line, because the maximum is 3 people.
+Dana and Eve should both be turned away because the line is already full.
+Ana should be served first because she arrived first (first in, first served).
+
+Task 2: Output
+Sorry Dana, the line is full.
+Line: [Eve, Ana, Ben, Chen]
+Size: 4
+Now serving: Eve
+
+Task 3: Which rules did Eve break? Why did add not stop her?
+Eve broke both rules: the line grew to 4 people (the maximum is 3), and she was
+served first even though she arrived last (not first in, first served).
+add did not stop her because CoffeeLine only overrides add(String name). The call
+line.add(0, "Eve") uses the inherited add(int index, String element) method from
+ArrayList, which has no size check and inserts Eve at the front of the list.
+Because CoffeeLine extends ArrayList, all of ArrayList's public methods are
+available, and none of them follow the coffee line's rules.
+
+=====================================
+PART 2: Refactor to delegation
+=====================================
+
+Output after the refactor:
+Sorry Dana, the line is full.
+Line: [Ana, Ben, Chen]
+Size: 3
+Now serving: Ana
+
+Task 3: Why is the compile error on line.add(0, "Eve") good?
+The error is good because BetterCoffeeLine does not expose ArrayList's methods,
+so the compiler stops anyone from breaking the line's rules before the program
+even runs, instead of silently producing wrong results.
+
+=====================================
+PART 3: Reflect
+=====================================
+
+1. Why is BetterCoffeeLine easier to protect than CoffeeLine?
+BetterCoffeeLine keeps its list private and only offers the methods we choose
+(join, serveNext, size, toString), so every way to change the line follows the
+rules. CoffeeLine inherits dozens of ArrayList methods, and we would have to
+override every single one to stop them from breaking the rules.
+
+2. Give one example where extends is a good choice.
+extends is a good choice when there is a true "is-a" relationship, such as
+class InsufficientFundsException extends Exception, because it really is a kind
+of Exception and should support everything an Exception does.
